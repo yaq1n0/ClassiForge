@@ -1,0 +1,20 @@
+# Prices used at report time to turn raw usage into dollars. Edit and rerun the report to reprice;
+# no experiment rerun needed. USD per million tokens.
+date = "2026-12-03"
+
+[haiku]   # claude-haiku-5-5, prompts up to 100K tokens. Matches the total_cost_usd Claude Code 2.1.335 reports per call.
+source = "Anthropic API pricing for Claude Haiku 5.5 ($0.10 in, $0.50 out; 5m cache write 1.25x, 1h 2x, read 0.1x); checked 2026-12-03 against Claude Code's per-call total_cost_usd (2 in + 629 1h-write + 4 out = $0.000128)"
+input = 0.10
+output = 0.50
+cache_write_1h = 0.20
+cache_write_5m = 0.125
+cache_read = 0.01
+# API-equivalent headline (harness/report.py): a direct API caller caches the repeated prefix of
+# the classifier's prompt (system prompt plus shared opening of the input; steady state: read at
+# cache_read on every call, the one-off write not charged) if it is at least this long;
+# shorter prefixes are billed at input. Haiku 5.5's documented minimum cacheable prefix, 2026-12.
+cache_min_tokens = 512
+
+[jev]     # jev-1.14.0. Billed on input tokens only.
+source = "https://docs.typesafe.ai/pricing (Jev 1.14: $0.042 per Mtok input; output free), read 2026-12-03"
+input = 0.042

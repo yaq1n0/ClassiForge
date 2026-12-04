@@ -1,0 +1,5 @@
+typesafe-sdk==0.7.6
+numpy
+scikit-learn
+pandas
+pytest

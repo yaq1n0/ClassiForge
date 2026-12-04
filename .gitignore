@@ -1,0 +1,15 @@
+.env
+__pycache__/
+.venv/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# private data must never land in the repo
+*.sealed.jsonl
+sealed/
+tests/dogfood_state.json
+
+# dogfood and slice runs: kept locally, never committed or shown in README
+# Experiments (write-ups, results, findings) stay local; they are published separately, not with the tooling.
+experiments/

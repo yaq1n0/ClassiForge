@@ -1,0 +1,35 @@
+# ClassiForge configuration. Every run records the values it used in its metadata.
+# CLI flags on run.py override the [run] section.
+
+[pins]
+claude_code_version = "2.1.336"      # checked against `claude --version` at startup
+agent_model = "claude-opus-5-5"      # the classifier-building agent; one line to switch, e.g. "claude-sonnet-5-5"
+runtime_model = "claude-haiku-5-5"   # the only model meter.py accepts for runtime LLM calls
+jev_model = "jev-1.14.0"             # pinned Jev version, not "jev-latest"
+jev_sdk = "typesafe-sdk==0.7.6"
+
+[store]
+# Private store: sealed test sets, approvals rules, sandboxes, transcripts, snapshots, usage logs.
+# Never inside the repo. Override with CLASSIFORGE_STORE.
+path = "~/.classiforge"
+
+[run]
+max_iterations = 5           # agent sessions per run
+max_turns = 150              # per session; the harness counts turns in the stream and stops the session
+session_timeout_s = 3600     # per-session wall clock
+train_n = 0                  # 0 = whole train split; >0 = sample this many (seeded by --seed)
+val_n = 150                  # validation cases scored by the harness after each iteration (build usage)
+test_n = 0                   # 0 = whole sealed test; >0 = sample (dogfood only; headline uses the whole set)
+build_call_cap = 3000        # max metered runtime calls the agent may make per run (budget guard)
+eval_concurrency = 8         # concurrent classify() calls at evaluation
+sandbox_packages = ["numpy", "scikit-learn", "pandas"]   # preinstalled in each sandbox venv
+
+[dogfood]
+# Small settings used by the acceptance tests (tests/dogfood.py).
+max_iterations = 1
+max_turns = 40
+session_timeout_s = 900
+train_n = 60
+val_n = 20
+test_n = 20
+build_call_cap = 60
