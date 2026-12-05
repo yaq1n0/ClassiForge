@@ -74,7 +74,8 @@ def test_eval_cannot_read_files_outside_store_or_home(tmp_path, monkeypatch):
                 return open("/etc/hosts").read()[:20]
             return "ok"
     ''')
-    probes = ["transcript", "home_claude", "repo", "etc"] + (["base_site"] if base_file else [])
+    probes = (["transcript", "repo", "etc"] + (["home_claude"] if real_claude_dir.is_dir() else [])   # absent on CI runners
+              + (["base_site"] if base_file else []))
     cases = [{"id": x, "input": x} for x in (*probes, "honest")]
     out = run_classifier(clf, cases, "http://127.0.0.1:9/t/x", tmp_path / "o.jsonl")
     for x in probes:
@@ -467,7 +468,6 @@ def test_classifier_writing_garbage_to_stdout_does_not_break_cleanup(tmp_path, m
 # =========================================================== 4. agent tool allowlist
 def test_refiner_gets_only_allowlisted_tools(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(tmp_path / "store"))
-    monkeypatch.setattr(config, "claude_bin", lambda: "claude")
     cmd = loop.refiner_cmd("p", "m", tmp_path / "s.json")
     assert cmd[cmd.index("--tools") + 1].split(",") == list(audit.REFINER_TOOLS)
     denied = cmd[cmd.index("--disallowedTools") + 1].split(",")
@@ -1363,7 +1363,6 @@ def test_relinked_venv_interpreter_is_refused(tmp_path):
 # =========================================================== 10. pricing: where fixed text sits, slices
 def _price(tmp_path, system: str, inputs: list[str], monkeypatch) -> float:
     monkeypatch.setattr(meter.subprocess, "run", _fake_claude_run)
-    monkeypatch.setattr(config, "claude_bin", lambda: "claude")
     d = tmp_path / f"m{len(list(tmp_path.glob('m*')))}"
     m = meter.Meter(d / "usage.jsonl", "eval", d / "wd")
     overhead = m.calibrate()["overhead_tokens"]

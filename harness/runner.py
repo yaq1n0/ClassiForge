@@ -9,7 +9,8 @@ known id). On macOS it runs under ``sandbox-exec`` with a deny-by-default profil
   system libraries the interpreter needs (``SYSTEM_READ``). File *metadata* (stat) stays allowed,
   contents don't: not the store, not ``~/.claude`` transcripts, not the repo, not other temp dirs;
 - **writes**: only the fresh temp dir;
-- **exec**: only the venv's Python (multiprocessing may re-exec it); never ``claude`` or a shell;
+- **exec**: only the venv's Python (multiprocessing may re-exec it), and for a framework build the
+  interpreter inside the trusted install that its stub re-execs; never ``claude`` or a shell;
 - **network**: outbound only to the run's own meter port; no bind, no inbound connections, so no
   outside helper can feed it answers;
 - **mach services**: only the few libc needs (user lookup, notifications, logging).
@@ -102,7 +103,13 @@ def _profile(allow_read: list[Path], tmp: Path, meter_port: int, python: str) ->
         lines.append(f'(allow file-write* (subpath "{_q(form)}"))')
     lines.append('(allow file-write* (literal "/dev/null") (literal "/dev/tty") (literal "/dev/dtracehelper"))')
     lines.append("(deny process-exec)")
-    for form in {os.path.abspath(python), os.path.realpath(python)}:
+    execs = {os.path.abspath(python), os.path.realpath(python)}
+    # A framework build (python.org, actions/setup-python) re-execs the real interpreter inside the
+    # trusted install: bin/python3.x is a stub that spawns Resources/Python.app/Contents/MacOS/Python.
+    app = python_home(python) / "Resources" / "Python.app" / "Contents" / "MacOS" / "Python"
+    if app.exists():
+        execs |= {str(app), os.path.realpath(app)}
+    for form in sorted(execs):
         lines.append(f'(allow process-exec (literal "{_q(form)}"))')
     lines.append("(deny network-bind)")
     lines.append("(deny network-inbound)")
