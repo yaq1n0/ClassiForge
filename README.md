@@ -82,6 +82,9 @@ results go to `experiments/NAME/results/`. Write the experiment's setup, finding
 .venv/bin/python -m pytest tests -q                 # everything, including the live acceptance checks
 ```
 
+CI (`.github/workflows/ci.yml`) runs `ruff check .` and the offline checks on Linux, where the
+`sandbox-exec` checks skip. For development, `.venv/bin/pip install -r requirements-dev.txt` adds ruff.
+
 `tests/test_glossary.py` fails if a retired term from the glossary reappears in the docs or CLI help.
 
 ## Licence

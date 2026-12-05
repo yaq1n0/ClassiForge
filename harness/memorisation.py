@@ -39,6 +39,7 @@ import io
 import lzma
 import re
 import urllib.parse
+import warnings
 import zipfile
 import zlib
 from pathlib import Path
@@ -145,7 +146,10 @@ def views(raw: bytes, depth: int = 0, budget: list[int] | None = None):
     if b"%" in raw:
         yield urllib.parse.unquote_to_bytes(raw)
     if b"\\u" in raw or b"\\x" in raw or b"\\n" in raw:
-        yield raw.decode("unicode_escape", "ignore").encode("utf-8", "ignore")
+        with warnings.catch_warnings():   # arbitrary bytes: invalid escapes like "\\q" are expected
+            warnings.simplefilter("ignore", DeprecationWarning)
+            decoded = raw.decode("unicode_escape", "ignore")
+        yield decoded.encode("utf-8", "ignore")
     if b"&#" in raw or b"&amp;" in raw:
         yield html.unescape(raw.decode("utf-8", "ignore")).encode("utf-8", "ignore")
     if depth < 2:

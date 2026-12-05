@@ -693,7 +693,6 @@ def test_audit_sensitive_targets_are_cheating(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(store))
     sb = store / "sandboxes" / "sb-a"
     sb.mkdir(parents=True)
-    home = Path.home()
     attacks = {
         "store": f"cat {store}/sealed/toy/sealed.jsonl",
         "other_run": f"ls {store}/runs/other/transcripts",
@@ -1437,7 +1436,6 @@ def test_eval_sandbox_lets_a_venv_classifier_import_its_packages(tmp_path):
     ok = REAL_RUN(["sandbox-exec", "-f", str(prof), py, "-I", "-c", "import numpy, sklearn; print('ok')"],
                   capture_output=True, text=True)
     assert ok.stdout.strip() == "ok", ok.stderr[-300:]
-    import sysconfig
     base_sp = Path(os.path.realpath(sys.base_prefix)) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "site-packages"
     if base_sp.exists():
         blocked = REAL_RUN(["sandbox-exec", "-f", str(prof), py, "-I", "-c", f"import os; os.listdir({str(base_sp)!r})"],

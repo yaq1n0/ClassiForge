@@ -494,7 +494,8 @@ def test_4d_symlinks_are_not_copied_into_snapshots(tmp_path):
 
 
 def test_4e_meter_rejects_requests_without_its_token(tmp_path):
-    import urllib.request, urllib.error
+    import urllib.request
+    import urllib.error
     m = meter.Meter(tmp_path / "u.jsonl", "eval", tmp_path / "wd")
     with meter.MeterServer(m) as srv:
         base = srv.url.split("/t/")[0]
