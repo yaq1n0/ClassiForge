@@ -24,12 +24,13 @@ killing it is not worth any risk to the user's other processes.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import signal
 import subprocess
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
 
 MAX_TARGETS = 64
 START_MARGIN_S = 2.0
@@ -49,7 +50,7 @@ def process_table() -> dict[int, dict]:
     """{pid: {ppid, pgid, start, start_ts, zombie}} for this user's processes. Zombies are kept
     (marked) because an exited-but-unreaped root still reserves its pid and group id."""
     out = subprocess.run(["ps", "-axo", "pid=,ppid=,pgid=,uid=,stat=,lstart="], capture_output=True, text=True,
-                         env={**os.environ, "LC_ALL": "C", "LANG": "C"}).stdout
+                         env={**os.environ, "LC_ALL": "C", "LANG": "C"}, check=False).stdout
     uid = os.getuid()
     table = {}
     for line in out.splitlines():
@@ -124,10 +125,8 @@ class Tracker:
 
     def _loop(self) -> None:
         while not self._stop.wait(self.poll_s):
-            try:
+            with contextlib.suppress(Exception):   # polling must never kill the session
                 self._scan()
-            except Exception:  # noqa: BLE001 - polling must never kill the session
-                pass
 
     def _root_alive(self, table: dict[int, dict]) -> bool:
         """The original root (same pid AND start time) still holds its pid: running, or exited but

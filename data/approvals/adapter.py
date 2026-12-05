@@ -20,7 +20,7 @@ _ROOT = _HERE.parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from harness.interface import AdapterInfo, Dataset, KnownRule  # noqa: E402
+from harness.interface import AdapterInfo, Dataset, KnownRule
 
 
 def _load_generator(file: str = "generator.py", name: str = "classiforge_approvals_generator"):

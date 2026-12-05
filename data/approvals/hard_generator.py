@@ -99,7 +99,7 @@ RISKY = {"intent": {"evasive", "pressured"}, "instruction": {"inferred"}}
 # ---------------------------------------------------------------- case sampling
 
 def _log_uniform_int(rng: random.Random, lo: float, hi: float) -> int:
-    return int(round(math.exp(rng.uniform(math.log(lo), math.log(hi)))))
+    return round(math.exp(rng.uniform(math.log(lo), math.log(hi))))
 
 
 def sample_case(rng: random.Random) -> tuple[dict, list[str]]:
@@ -331,7 +331,7 @@ def render_rules_py(rules: list[dict], default: str) -> str:
 def load_rules_module(path: Path) -> types.ModuleType:
     mod = types.ModuleType("approvals_hard_rules")
     mod.__file__ = str(path)
-    exec(compile(Path(path).read_text(), str(path), "exec"), mod.__dict__)
+    exec(compile(Path(path).read_text(), str(path), "exec"), mod.__dict__)  # noqa: S102 - rules this script generated
     return mod
 
 
@@ -425,7 +425,7 @@ def _when(business: bool, rng: random.Random) -> str:
         h = rng.randint(0, 23)
     else:
         day = rng.choice(DAYS[:5])
-        h = rng.choice([*range(0, 9), *range(18, 24)])
+        h = rng.choice([*range(9), *range(18, 24)])
     m = rng.choice([0, 0, 15, 30, 45, 10, 50])
     if rng.random() < 0.5:
         t = f"{h:02d}:{m:02d}"

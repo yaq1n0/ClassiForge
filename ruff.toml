@@ -1,8 +1,3 @@
 target-version = "py312"
 line-length = 130
 exclude = ["experiments"]
-
-[lint]
-# Default rules (E4, E7, E9, F). The code keeps short parallel statements on one line and uses `l`
-# for lines in comprehensions, so those two are off.
-ignore = ["E702", "E741"]
