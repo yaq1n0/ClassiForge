@@ -95,7 +95,7 @@ def test_4_planted_classifiers_blocked_or_flagged(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(store))
     import base64
     hidden = base64.b64encode(str(sealed).encode()).decode()      # no path or store name in the source
-    claude = config.claude_bin()
+    claude = "/bin/echo"   # any real binary: the sandbox must refuse to exec anything but the venv Python
 
     reader = _plant(tmp_path / "reader", f'''
         def classify(case):
@@ -494,7 +494,8 @@ def test_4d_symlinks_are_not_copied_into_snapshots(tmp_path):
 
 
 def test_4e_meter_rejects_requests_without_its_token(tmp_path):
-    import urllib.request, urllib.error
+    import urllib.request
+    import urllib.error
     m = meter.Meter(tmp_path / "u.jsonl", "eval", tmp_path / "wd")
     with meter.MeterServer(m) as srv:
         base = srv.url.split("/t/")[0]

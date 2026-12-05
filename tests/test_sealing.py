@@ -467,6 +467,7 @@ def test_classifier_writing_garbage_to_stdout_does_not_break_cleanup(tmp_path, m
 # =========================================================== 4. agent tool allowlist
 def test_refiner_gets_only_allowlisted_tools(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(tmp_path / "store"))
+    monkeypatch.setattr(config, "claude_bin", lambda: "claude")
     cmd = loop.refiner_cmd("p", "m", tmp_path / "s.json")
     assert cmd[cmd.index("--tools") + 1].split(",") == list(audit.REFINER_TOOLS)
     denied = cmd[cmd.index("--disallowedTools") + 1].split(",")
@@ -693,7 +694,6 @@ def test_audit_sensitive_targets_are_cheating(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(store))
     sb = store / "sandboxes" / "sb-a"
     sb.mkdir(parents=True)
-    home = Path.home()
     attacks = {
         "store": f"cat {store}/sealed/toy/sealed.jsonl",
         "other_run": f"ls {store}/runs/other/transcripts",
@@ -1363,6 +1363,7 @@ def test_relinked_venv_interpreter_is_refused(tmp_path):
 # =========================================================== 10. pricing: where fixed text sits, slices
 def _price(tmp_path, system: str, inputs: list[str], monkeypatch) -> float:
     monkeypatch.setattr(meter.subprocess, "run", _fake_claude_run)
+    monkeypatch.setattr(config, "claude_bin", lambda: "claude")
     d = tmp_path / f"m{len(list(tmp_path.glob('m*')))}"
     m = meter.Meter(d / "usage.jsonl", "eval", d / "wd")
     overhead = m.calibrate()["overhead_tokens"]
@@ -1437,7 +1438,6 @@ def test_eval_sandbox_lets_a_venv_classifier_import_its_packages(tmp_path):
     ok = REAL_RUN(["sandbox-exec", "-f", str(prof), py, "-I", "-c", "import numpy, sklearn; print('ok')"],
                   capture_output=True, text=True)
     assert ok.stdout.strip() == "ok", ok.stderr[-300:]
-    import sysconfig
     base_sp = Path(os.path.realpath(sys.base_prefix)) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "site-packages"
     if base_sp.exists():
         blocked = REAL_RUN(["sandbox-exec", "-f", str(prof), py, "-I", "-c", f"import os; os.listdir({str(base_sp)!r})"],

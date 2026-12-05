@@ -31,7 +31,6 @@ import threading
 from pathlib import Path
 from urllib.parse import urlparse
 
-from harness import config
 from harness.procs import Tracker
 
 WORKER = Path(__file__).with_name("classify_worker.py")
