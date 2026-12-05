@@ -1,3 +1,0 @@
-target-version = "py312"
-line-length = 130
-exclude = ["experiments"]

@@ -532,7 +532,7 @@ def test_audit_temp_dir_and_clone_reads_are_cheating(tmp_path):
 
 
 def test_dogfood_clone_deletes_env_even_when_the_run_fails(tmp_path, monkeypatch):
-    sys.path.insert(0, str(REPO / "tests"))
+    sys.path.insert(0, str(REPO / "scripts"))
     import tempfile
 
     import dogfood

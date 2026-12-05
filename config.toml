@@ -25,7 +25,7 @@ eval_concurrency = 8         # concurrent classify() calls at evaluation
 sandbox_packages = ["numpy", "scikit-learn", "pandas"]   # preinstalled in each sandbox venv
 
 [dogfood]
-# Small settings used by the acceptance tests (tests/dogfood.py).
+# Small settings used by the acceptance tests (scripts/dogfood.py).
 max_iterations = 1
 max_turns = 40
 session_timeout_s = 900
