@@ -673,9 +673,9 @@ def sensitive_targets() -> list[tuple[str, str]]:
         # the shared parent itself (/tmp/claude-<uid>/w) holds nothing of anyone's
         ("claude_tmp", r"^/(private/)?tmp/(claude-\d+/-|cc-|cc_)"),
         ("user_tmp", r"^/(private/)?var/folders(/|$)"),
-        # On Linux the user's temp dir is /tmp itself, which holds the shared /tmp/claude-<uid>/ parent;
-        # keep it as harmless there as on macOS (its other sessions' dirs match claude_tmp above)
-        ("user_tmp", rf"^{esc(user_tmp)}(/(?!claude-\d+(/|$))|$)"),
+        # On Linux the user's temp dir is /tmp itself; exempt only the shared /tmp/claude-<uid>/w parent
+        # (harmless, as on macOS). Everything else under /tmp stays sensitive there.
+        ("user_tmp", rf"^{esc(user_tmp)}(/(?!claude-\d+/w(/|$))|$)"),
         ("dogfood_clone", r"classiforge-clone-"),
         ("hypobench", r"(hypobench|hypogenic|chicagohai)"),
     ]
