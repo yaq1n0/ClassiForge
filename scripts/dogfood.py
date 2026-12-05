@@ -1,10 +1,10 @@
 """Produce the live artefacts the dogfood acceptance tests check. Small slices, 1 iteration, low caps.
 
-    .venv/bin/python tests/dogfood.py all          # or: arms | probe | parallel | toy | clone
+    .venv/bin/python scripts/dogfood.py all          # or: arms | probe | parallel | toy | clone
     .venv/bin/python -m pytest tests -q
 
 Spends a small amount of the Claude Code subscription (agent sessions on the pinned agent model,
-Haiku runtime calls on 20-case slices). Records run ids in tests/dogfood_state.json (not committed).
+Haiku runtime calls on 20-case slices). Records run ids in scripts/dogfood_state.json (not committed).
 Summaries go to experiments/_dogfood/ (gitignored), never into an experiment's results.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ sys.path.insert(0, str(REPO))
 
 from harness import audit, config, datasets, loop, sandbox
 
-STATE = REPO / "tests" / "dogfood_state.json"
+STATE = REPO / "scripts" / "dogfood_state.json"
 PY = str(REPO / ".venv" / "bin" / "python")
 DATA = "hypobench"
 

@@ -78,7 +78,7 @@ results go to `experiments/NAME/results/`. Write the experiment's setup, finding
 
 ```sh
 .venv/bin/python -m pytest tests -q -m "not live"   # offline checks, no model calls
-.venv/bin/python tests/dogfood.py all               # small live runs (uses the subscription)
+.venv/bin/python scripts/dogfood.py all               # small live runs (uses the subscription)
 .venv/bin/python -m pytest tests -q                 # everything, including the live acceptance checks
 ```
 

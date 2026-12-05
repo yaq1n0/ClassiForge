@@ -1,0 +1,12 @@
+# Tool configuration. Dependencies stay in requirements.txt / requirements-dev.txt: this repo is
+# run from a checkout (run.py, batch.py), not installed as a package.
+
+[tool.pytest.ini_options]
+markers = [
+    "live: checks artefacts from scripts/dogfood.py (uses the Claude Code subscription)",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 130
+exclude = ["experiments"]

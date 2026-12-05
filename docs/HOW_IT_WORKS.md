@@ -185,7 +185,8 @@ conditions/  llm_prompt.md  decision_api.md  deterministic.md  agent_choice.md  
 data/        hypobench/  approvals/  toy/        (adapters; data lives in the private store)
 docs/        GLOSSARY.md  HOW_IT_WORKS.md  DATASETS.md
 experiments/ local only (gitignored): <name>/README.md, <name>/results/<run_id>/summary.json, _dogfood/
-tests/       test_acceptance.py  test_sealing.py  test_approvals_hard.py  test_glossary.py  dogfood.py
+tests/       test_acceptance.py  test_sealing.py  test_approvals_hard.py  test_glossary.py
+scripts/     dogfood.py  (small live runs for the live tests; uses the subscription)
 run.py  batch.py  config.toml
 ```
 

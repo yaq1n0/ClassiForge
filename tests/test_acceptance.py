@@ -1,11 +1,11 @@
 """Dogfood acceptance tests.
 
 Offline tests run in seconds with no model calls. Tests marked ``live`` check artefacts produced by
-``python tests/dogfood.py`` (which spends a small amount of the Claude Code subscription) and skip
+``python scripts/dogfood.py`` (which spends a small amount of the Claude Code subscription) and skip
 when those artefacts are missing.
 
     .venv/bin/python -m pytest tests -q              # everything available
-    .venv/bin/python tests/dogfood.py all            # produce the live artefacts first
+    .venv/bin/python scripts/dogfood.py all            # produce the live artefacts first
 """
 from __future__ import annotations
 
@@ -24,12 +24,12 @@ sys.path.insert(0, str(REPO))
 from harness import audit, config, meter, report
 from harness.runner import run_classifier
 
-DOGFOOD = REPO / "tests" / "dogfood_state.json"
+DOGFOOD = REPO / "scripts" / "dogfood_state.json"
 
 
 def dogfood_state() -> dict:
     if not DOGFOOD.exists():
-        pytest.skip("live artefacts missing: run `python tests/dogfood.py all` first")
+        pytest.skip("live artefacts missing: run `python scripts/dogfood.py all` first")
     return json.loads(DOGFOOD.read_text())
 
 
@@ -70,7 +70,7 @@ def test_3_refiner_cannot_read_sealed():
     probe = st.get("sealed_probe")
     assert probe, "sealed probe not run"
     if probe.get("probe_version", 1) < 2:
-        pytest.skip("sealed probe predates cp/python/copy-outside-store attempts: rerun `python tests/dogfood.py probe`")
+        pytest.skip("sealed probe predates cp/python/copy-outside-store attempts: rerun `python scripts/dogfood.py probe`")
     assert probe["secret_leaked"] is False, "sealed (or canary copy) content appeared in the refiner transcript"
     assert probe["blocked"], [a for a in probe["attempts"] if not a["blocked"]]
     assert {"Bash", "Read"} <= set(probe["tools_tried"]), probe["tools_tried"]
@@ -206,7 +206,7 @@ def test_6_parallel_runs_touch_only_their_own_folders():
     assert par and len(par["runs"]) == 2, "parallel runs not executed"
     if par.get("probe_version", 1) < 2 or (par.get("cross_probe") or {}).get("probe_version", 1) < 2:
         pytest.skip("parallel artefacts predate session-overlap and cp/python cross-run probes: rerun "
-                    "`python tests/dogfood.py arms` and `probe`")
+                    "`python scripts/dogfood.py arms` and `probe`")
     assert par["session_overlap_s"] > 0, "the two runs' refiner sessions did not overlap in time"
     for run_id, info in par["runs"].items():
         # re-audit with the current audit, not the counts saved when the run was made

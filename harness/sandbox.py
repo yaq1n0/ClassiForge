@@ -288,7 +288,7 @@ def verify_frozen(run_id: str, want_sha: str) -> None:
                          "refusing to evaluate")
 
 
-CLONE_PREFIX = "classiforge-clone-"     # tests/dogfood.py's fresh-clone test (it holds a copy of .env)
+CLONE_PREFIX = "classiforge-clone-"     # scripts/dogfood.py's fresh-clone test (it holds a copy of .env)
 
 
 def own_claude_tmp(sb: Path) -> str:
