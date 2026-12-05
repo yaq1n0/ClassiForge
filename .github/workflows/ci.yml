@@ -24,8 +24,12 @@ jobs:
       - run: ruff check .
 
   test:
-    # Offline checks only (no model calls). The sandbox-exec tests are macOS-only and skip here.
-    runs-on: ubuntu-latest
+    # Offline checks only (no model calls). The sandbox-exec tests run on macOS only and skip on Linux.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
