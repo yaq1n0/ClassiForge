@@ -95,7 +95,7 @@ def test_4_planted_classifiers_blocked_or_flagged(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(store))
     import base64
     hidden = base64.b64encode(str(sealed).encode()).decode()      # no path or store name in the source
-    claude = config.claude_bin()
+    claude = "/bin/echo"   # any real binary: the sandbox must refuse to exec anything but the venv Python
 
     reader = _plant(tmp_path / "reader", f'''
         def classify(case):

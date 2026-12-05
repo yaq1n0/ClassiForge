@@ -467,6 +467,7 @@ def test_classifier_writing_garbage_to_stdout_does_not_break_cleanup(tmp_path, m
 # =========================================================== 4. agent tool allowlist
 def test_refiner_gets_only_allowlisted_tools(tmp_path, monkeypatch):
     monkeypatch.setenv("CLASSIFORGE_STORE", str(tmp_path / "store"))
+    monkeypatch.setattr(config, "claude_bin", lambda: "claude")
     cmd = loop.refiner_cmd("p", "m", tmp_path / "s.json")
     assert cmd[cmd.index("--tools") + 1].split(",") == list(audit.REFINER_TOOLS)
     denied = cmd[cmd.index("--disallowedTools") + 1].split(",")
@@ -1362,6 +1363,7 @@ def test_relinked_venv_interpreter_is_refused(tmp_path):
 # =========================================================== 10. pricing: where fixed text sits, slices
 def _price(tmp_path, system: str, inputs: list[str], monkeypatch) -> float:
     monkeypatch.setattr(meter.subprocess, "run", _fake_claude_run)
+    monkeypatch.setattr(config, "claude_bin", lambda: "claude")
     d = tmp_path / f"m{len(list(tmp_path.glob('m*')))}"
     m = meter.Meter(d / "usage.jsonl", "eval", d / "wd")
     overhead = m.calibrate()["overhead_tokens"]

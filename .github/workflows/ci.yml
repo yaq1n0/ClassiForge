@@ -34,14 +34,4 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
-      # Some offline tests resolve `claude` on PATH without running a model; a stub is enough.
-      - name: Stub claude
-        run: |
-          mkdir -p "$RUNNER_TEMP/bin"
-          printf '#!/bin/sh\necho "0.0.0 (Claude Code stub)"\n' > "$RUNNER_TEMP/bin/claude"
-          chmod +x "$RUNNER_TEMP/bin/claude"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      # The audit treats /tmp paths as sensitive, so keep pytest's tmp_path out of /tmp.
       - run: python -m pytest tests -q -m "not live"
-        env:
-          TMPDIR: ${{ runner.temp }}
