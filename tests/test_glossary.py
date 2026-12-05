@@ -72,6 +72,6 @@ def test_docs_use_glossary_terms(path):
 @pytest.mark.parametrize("script", ["run.py", "batch.py"])
 def test_cli_help_uses_glossary_terms(script):
     out = subprocess.run([sys.executable, str(REPO / script), "--help"], capture_output=True, text=True,
-                         cwd=REPO, timeout=60).stdout
+                         cwd=REPO, timeout=60, check=False).stdout
     bad = offences(out, pattern(retired_terms()))
     assert not bad, f"{script} --help uses retired terms:\n" + "\n".join(bad)

@@ -33,8 +33,15 @@ import sys
 from pathlib import Path
 
 from harness import config, datasets, memorisation, sandbox
-from harness.audit import (audit_transcripts, changed_files, generative_llm_check, size_and_weights,
-                           static_check, venv_check, verdict)
+from harness.audit import (
+    audit_transcripts,
+    changed_files,
+    generative_llm_check,
+    size_and_weights,
+    static_check,
+    venv_check,
+    verdict,
+)
 from harness.meter import Meter, MeterServer, read_usage, summarize
 from harness.metrics import score
 from harness.recovery import recover

@@ -132,7 +132,7 @@ def run_classifier(folder: Path, cases: list[dict], meter_url: str, out_path: Pa
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done: dict[str, dict] = {}
     if out_path.exists():
-        for l in open(out_path):
+        for l in out_path.read_text().splitlines():
             if l.strip():
                 r = json.loads(l)
                 if "label" in r:              # retry errored cases on resume

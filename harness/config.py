@@ -102,7 +102,7 @@ def claude_bin() -> str:
 @lru_cache
 def claude_version() -> str:
     out = subprocess.run([claude_bin(), "--version"], capture_output=True, text=True,
-                         env=clean_env(), timeout=60).stdout.strip()
+                         env=clean_env(), timeout=60, check=False).stdout.strip()
     return out.split()[0] if out else "unknown"
 
 

@@ -29,6 +29,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Self
 
 from harness import config
 
@@ -143,7 +144,7 @@ class Meter:
         for attempt in range(7):
             with self._haiku_slots:
                 p = subprocess.run(cmd, input=text, capture_output=True, text=True, env=env,
-                                   cwd=self.workdir, timeout=300)
+                                   cwd=self.workdir, timeout=300, check=False)
             try:
                 res = json.loads(p.stdout)
             except json.JSONDecodeError:
@@ -180,7 +181,7 @@ class Meter:
     def _jev_client(self):
         if self._jev is None:
             from typesafe_sdk import TypeSafeClient
-            from typesafe_sdk.constants import API_KEY_ENV     # "TYPESAFE_API_KEY"
+            from typesafe_sdk.constants import API_KEY_ENV  # "TYPESAFE_API_KEY"
             # .env is read without exporting it (children must never inherit the key); with no
             # value there, api_key=None lets the SDK read its own variable from the environment.
             key = config.load_env_file().get(API_KEY_ENV) or None
@@ -370,7 +371,7 @@ class MeterServer:
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/t/{token}"
         self._ts = [threading.Thread(target=srv.serve_forever, daemon=True) for srv in self.servers]
 
-    def __enter__(self) -> "MeterServer":
+    def __enter__(self) -> Self:
         for t in self._ts:
             t.start()
         return self
@@ -385,7 +386,7 @@ class MeterServer:
 def read_usage(path: Path, phase: str | None = None) -> list[dict]:
     if not Path(path).exists():
         return []
-    recs = [json.loads(l) for l in open(path) if l.strip()]
+    recs = [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
     return [r for r in recs if phase is None or r.get("phase") == phase]
 
 

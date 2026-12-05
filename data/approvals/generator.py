@@ -60,7 +60,7 @@ FEATURE_BY_NAME = {f["name"]: f for f in FEATURES}
 # ---------------------------------------------------------------- case sampling
 
 def _log_uniform_int(rng: random.Random, lo: float, hi: float) -> int:
-    return int(round(math.exp(rng.uniform(math.log(lo), math.log(hi)))))
+    return round(math.exp(rng.uniform(math.log(lo), math.log(hi))))
 
 
 def sample_case(rng: random.Random) -> dict:
@@ -219,7 +219,7 @@ def load_rules_module(path: Path) -> types.ModuleType:
     """Execute a generated rules.py without writing __pycache__ into the private store."""
     mod = types.ModuleType("approvals_rules")
     mod.__file__ = str(path)
-    exec(compile(Path(path).read_text(), str(path), "exec"), mod.__dict__)
+    exec(compile(Path(path).read_text(), str(path), "exec"), mod.__dict__)  # noqa: S102 - rules this script generated
     return mod
 
 

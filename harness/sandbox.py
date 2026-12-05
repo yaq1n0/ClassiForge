@@ -9,8 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import shutil
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -270,9 +270,7 @@ def freeze_venv(run_id: str) -> dict:
             if p.is_symlink():
                 if not ok_link(p):
                     out.add(n)
-            elif p.is_file() and st.st_nlink > 1:
-                out.add(n)
-            elif not (p.is_file() or p.is_dir()):
+            elif p.is_file() and st.st_nlink > 1 or not (p.is_file() or p.is_dir()):
                 out.add(n)
         refused.extend(str((Path(d) / n).relative_to(src)) for n in out if n != "__pycache__")
         return out
@@ -361,8 +359,8 @@ def claude_home_denies(sb: Path, home: Path | None = None) -> tuple[list[str], s
 def settings(run_id: str) -> dict:
     """Claude Code settings for one agent session. Rebuilt every iteration so other runs' sandboxes
     that exist by then are denied by name too (the OS sandbox already denies the whole store)."""
-    from harness.loop import DENIED_TOOLS
     from harness.audit import REFINER_TOOLS
+    from harness.loop import DENIED_TOOLS
     st = config.store()
     sb = config.sandbox_dir(run_id).resolve()
     home = Path.home()

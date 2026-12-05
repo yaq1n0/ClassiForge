@@ -186,15 +186,15 @@ def run_session(run_id: str, r: int, R: int, meter_url: str, *, max_turns: int, 
                 elif ev.get("type") == "result":
                     result_ev = ev
         finally:
-            for t in list(timers):       # no kill may fire after the root is reaped
+            for t in timers:       # no kill may fire after the root is reaped
                 t.cancel()
             tracker.wait_root_exit(30)   # not reaped: its pid can't be reused while we kill
             procs = tracker.kill_all()   # nothing the agent started outlives its session
             with tlock:
                 closed.set()             # a racing stop_soon/late_kill now does nothing
-                for t in list(timers):
+                for t in timers:
                     t.cancel()
-            for t in list(timers):       # one that already fired may still be killing: finish first
+            for t in timers:       # one that already fired may still be killing: finish first
                 if t.is_alive() and t is not threading.current_thread():
                     t.join()
             p.wait()

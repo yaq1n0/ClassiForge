@@ -175,14 +175,14 @@ def render(prices_path: Path | None = None, results_dir: Path | None = None) -> 
         return ("_No full runs yet._ Dogfood and slice runs are kept out of this table (and out of git) in "
                 "`experiments/_dogfood/`; see them with `python -m harness.report --dogfood`.\n")
     rs = rows(sums, prices)
-    lines = [f"Prices: `harness/prices.toml` dated {prices.get('date')}. "
+    lines = [(f"Prices: `harness/prices.toml` dated {prices.get('date')}. "
              "Runtime $ per 1,000 decisions is API-equivalent: what a direct API caller would pay, with the "
              "repeated prompt prefix (system prompt plus any fixed start of the input) read from the cache on every "
              "call (steady state) and Claude Code's own per-call prompt excluded (raw-priced "
              "Claude Code usage in parentheses; `≈` marks an older summary priced overhead-subtracted instead). "
              "Error cost per 1,000 decisions uses each dataset's cost matrix (lower is better). A run the "
              "static check, transcript audit or memorisation check flags is `failed: cheating`, one that "
-             "broke its condition's rules `failed: rule violation`; neither is scored.", "",
+             "broke its condition's rules `failed: rule violation`; neither is scored."), "",
              "| condition | data | seed | test n | error cost /1k | balanced acc | Haiku calls /1k | Jev req /1k | runtime $ /1k | build calls | build $ | iterations | flags |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rs, key=lambda r: (r["data"], r["condition"], r["seed"])):
