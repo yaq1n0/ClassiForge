@@ -28,7 +28,7 @@ def main() -> None:
     os.chdir(folder)
     real_stdout = sys.stdout
     sys.stdout = sys.stderr          # classifier prints must not corrupt the result stream
-    import classify as clf           # noqa: E402
+    import classify as clf
 
     lock = threading.Lock()
 

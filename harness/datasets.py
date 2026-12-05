@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import fcntl
 import hashlib
-from contextlib import contextmanager
 import importlib.util
 import json
 import random
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 from harness import config

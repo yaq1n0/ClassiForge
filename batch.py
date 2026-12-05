@@ -32,7 +32,7 @@ def usage() -> dict | None:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDECODE", "CLAUDE_CODE_"))}
     env["MAX_THINKING_TOKENS"] = "0"
     try:
-        out = subprocess.run(PROBE, capture_output=True, text=True, timeout=120, env=env, cwd="/tmp").stdout
+        out = subprocess.run(PROBE, capture_output=True, text=True, timeout=120, env=env, cwd="/tmp", check=False).stdout
     except (subprocess.TimeoutExpired, OSError):
         return None
     for line in out.splitlines():
@@ -93,9 +93,10 @@ def main() -> None:
             arm, seed = queue.pop(0)
             log = logs / f"batch_{a.data.replace(':', '_')}_{arm}_s{seed}.log"
             print(f"launch {arm} seed {seed} (5h {fh:.0%}, week {wk:.0%}) → {log}", flush=True)
-            running[(arm, seed)] = subprocess.Popen(
-                [sys.executable, str(REPO / "run.py"), "--condition", arm, "--data", a.data, "--seed", str(seed), "--experiment", a.experiment],
-                cwd=REPO, stdout=open(log, "w"), stderr=subprocess.STDOUT)
+            with open(log, "w") as out:   # the child keeps its own copy of the descriptor
+                running[(arm, seed)] = subprocess.Popen(
+                    [sys.executable, str(REPO / "run.py"), "--condition", arm, "--data", a.data, "--seed", str(seed), "--experiment", a.experiment],
+                    cwd=REPO, stdout=out, stderr=subprocess.STDOUT)
             time.sleep(3)
             continue
         time.sleep(10)

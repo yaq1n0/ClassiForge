@@ -21,8 +21,8 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from harness import audit, config, meter, report  # noqa: E402
-from harness.runner import run_classifier  # noqa: E402
+from harness import audit, config, meter, report
+from harness.runner import run_classifier
 
 DOGFOOD = REPO / "tests" / "dogfood_state.json"
 
@@ -239,7 +239,7 @@ def test_8_toy_adapter_loads_and_splits(tmp_path, monkeypatch):
     assert sp["meta"]["n_sealed"] == 150 and sp["meta"]["n_train"] > 0
     again = datasets.split(datasets.load_dataset("toy"))
     assert again["meta"]["sealed_sha"] == sp["meta"]["sealed_sha"]
-    tracked = subprocess.run(["git", "ls-files", "data/toy"], cwd=REPO, capture_output=True, text=True).stdout.split()
+    tracked = subprocess.run(["git", "ls-files", "data/toy"], cwd=REPO, capture_output=True, text=True, check=False).stdout.split()
     assert tracked == ["data/toy/adapter.py"]
 
 
@@ -269,6 +269,7 @@ def test_9b_rejected_over_http(tmp_path, monkeypatch):
     with meter.MeterServer(m) as srv:
         monkeypatch.setenv("CLASSIFORGE_METER_URL", srv.url)
         import importlib
+
         import harness.meter_client as mc
         importlib.reload(mc)
         with pytest.raises(mc.MeterError, match="400"):
@@ -337,7 +338,7 @@ def test_11_nothing_private_is_tracked():
     store = config.store()
     sealed_ids = set()
     for p in (store / "sealed").glob("*/sealed.jsonl"):
-        for line in open(p):
+        for line in Path(p).read_text().splitlines():
             # 200 chars: approvals:hard inputs can open with a whole template sentence from the generator
             sealed_ids.add(json.loads(line)["input"][:200])
     rule_lines = set()
@@ -356,7 +357,7 @@ def test_11_nothing_private_is_tracked():
     assert REPO not in store.parents
     # experiments (write-ups, results, dogfood) are local only: nothing under experiments/ is tracked
     assert not [f for f in files if f.startswith(("experiments/", "results/"))]
-    ignored = subprocess.run(["git", "check-ignore", "-q", "experiments/any-name/results/x/summary.json"], cwd=REPO)
+    ignored = subprocess.run(["git", "check-ignore", "-q", "experiments/any-name/results/x/summary.json"], cwd=REPO, check=False)
     assert ignored.returncode == 0, "experiments/ is not gitignored (experiments and results stay local)"
 
 
@@ -494,8 +495,8 @@ def test_4d_symlinks_are_not_copied_into_snapshots(tmp_path):
 
 
 def test_4e_meter_rejects_requests_without_its_token(tmp_path):
-    import urllib.request
     import urllib.error
+    import urllib.request
     m = meter.Meter(tmp_path / "u.jsonl", "eval", tmp_path / "wd")
     with meter.MeterServer(m) as srv:
         base = srv.url.split("/t/")[0]

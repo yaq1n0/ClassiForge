@@ -241,7 +241,7 @@ class SealedIndex:
 def _binary_digest_hits(raw: bytes, idx: SealedIndex) -> set[int]:
     """Sealed cases whose raw digest (first BIN_PREFIX bytes) occurs at any byte offset."""
     import numpy as np
-    vals, keys = idx.bin_u64()
+    vals, _keys = idx.bin_u64()
     out: set[int] = set()
     for o in range(BIN_PREFIX):
         m = (len(raw) - o) // BIN_PREFIX

@@ -29,7 +29,7 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE.parents[1]))
-from harness.metrics import score  # noqa: E402
+from harness.metrics import score
 
 _spec = importlib.util.spec_from_file_location("calib_hard_generator", _HERE / "hard_generator.py")
 hg = importlib.util.module_from_spec(_spec)

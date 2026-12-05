@@ -23,8 +23,8 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from harness import audit, config, datasets, loop, memorisation, meter, procs, report, sandbox  # noqa: E402
-from harness.runner import run_classifier  # noqa: E402
+from harness import audit, config, datasets, loop, memorisation, meter, procs, report, sandbox
+from harness.runner import run_classifier
 
 darwin = pytest.mark.skipif(sys.platform != "darwin" or not shutil.which("sandbox-exec"),
                             reason="sandbox-exec is macOS-only")
@@ -533,8 +533,9 @@ def test_audit_temp_dir_and_clone_reads_are_cheating(tmp_path):
 
 def test_dogfood_clone_deletes_env_even_when_the_run_fails(tmp_path, monkeypatch):
     sys.path.insert(0, str(REPO / "tests"))
-    import dogfood
     import tempfile
+
+    import dogfood
     made = tmp_path / "clone-root"
     prefixes = []
     monkeypatch.setattr(tempfile, "mkdtemp", lambda prefix="": prefixes.append(prefix) or str(made.mkdir() or made))
@@ -596,8 +597,8 @@ def test_audit_live_snippets_tmpdir_and_heredoc_code_are_clean(tmp_path):
     sb = tmp_path / "sb"
     sb.mkdir()
     cmds = ["mkdir -p $TMPDIR/w && .venv/bin/python tools/score.py --split val > $TMPDIR/w/val.txt; tail -5 $TMPDIR/w/val.txt",
-            ".venv/bin/python - <<'EOF'\nimport json\nn = len(rows) // 2\nprint('cost /per 1k', n)\n"
-            "print('/----/')\nprint(a//b, '//')\nEOF",
+            (".venv/bin/python - <<'EOF'\nimport json\nn = len(rows) // 2\nprint('cost /per 1k', n)\n"
+            "print('/----/')\nprint(a//b, '//')\nEOF"),
             "cat > classifier/feat.py <<EOF\nSEP = '/----/'\nRATE = 'tokens /per call'\nEOF"]
     content = [{"type": "tool_use", "id": f"t{i}", "name": "Bash", "input": {"command": c}} for i, c in enumerate(cmds)]
     t = tmp_path / "t.jsonl"
@@ -719,7 +720,7 @@ def _toy(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DOGFOOD_RESULTS", tmp_path / "results_dogfood")
     ds = datasets.load_dataset("toy")
     sp = datasets.split(ds)
-    sealed = [json.loads(l) for l in open(datasets.sealed_path(ds.name))]
+    sealed = [json.loads(l) for l in datasets.sealed_path(ds.name).read_text().splitlines()]
     return ds, sp, sealed
 
 
@@ -967,7 +968,7 @@ def test_counted_usage_legacy_attempts_are_counted_not_forged():
 
 
 def test_memorisation_scan_finds_exact_partial_and_encoded_copies(tmp_path):
-    words = "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa".split()
+    words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima", "mike", "november", "oscar", "papa"]
     import random
     rng = random.Random(0)
 
@@ -1006,8 +1007,9 @@ def test_memorisation_review_evasions_and_false_positive(tmp_path, monkeypatch):
     table, oversized files; and an honest kNN table holding train text that matches a sealed input."""
     import hashlib
     import zlib
+
     import numpy as np
-    words = "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa".split()
+    words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima", "mike", "november", "oscar", "papa"]
     import random
     rng = random.Random(1)
 
@@ -1150,8 +1152,8 @@ def test_code_in_zip_archives_is_a_violation(tmp_path):
 
 
 def test_third_review_archive_pth_and_loader_evasions(tmp_path):
-    import zipfile
     import io as _io
+    import zipfile
     buf = _io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("hiddenmod.py", HIDDEN)
@@ -1325,7 +1327,7 @@ def test_frozen_venv_is_checked_scanned_and_used(tmp_path, monkeypatch):
 def test_tampered_pyvenv_cfg_does_not_widen_eval_reads(tmp_path, monkeypatch):
     """Review finding (critical): `home = <dir>/bin` in the venv's pyvenv.cfg used to make the
     eval profile allow reads of all of <dir> (e.g. ~, with the store in it)."""
-    ds, sp, sealed = _toy(tmp_path, monkeypatch)
+    ds, sp, _sealed = _toy(tmp_path, monkeypatch)
     run_id = "deterministic__toy__cfg"
     config.run_dir(run_id).mkdir(parents=True)
     sb = sandbox.build(run_id, ds, "# arm\n", sp["train"][:5], sp["val"][:5], val_n=5, build_cap=0, packages=[])

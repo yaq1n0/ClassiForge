@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from harness.interface import Dataset, KnownRule  # noqa: E402
+from harness.interface import Dataset, KnownRule
 
 CITIES = ["Leeds", "Porto", "Lyon", "Graz", "Turku", "Bergen", "Cork", "Gdansk"]
 ITEMS = ["books", "a lamp", "shoes", "spare parts", "a printer", "seeds", "a guitar", "tiles"]

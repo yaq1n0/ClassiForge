@@ -121,7 +121,7 @@ def test_split_is_stable_and_base_variant_unchanged(tmp_path, monkeypatch):
 def test_no_rule_text_in_committed_files(stores):
     files = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split("\n")
     texts = {f: (REPO / f).read_text(errors="replace") for f in files if f and (REPO / f).is_file()}
-    for s, d in stores.items():
+    for d in stores.values():
         mod = hg.load_rules_module(hg.store_dir(d) / "rules.py")
         src = (hg.store_dir(d) / "rules.py").read_text()
         needles = [l.strip() for l in src.splitlines() if l.strip().startswith("if case")]

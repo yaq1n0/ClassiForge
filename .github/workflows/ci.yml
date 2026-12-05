@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install ruff==0.15.6
+      - run: pip install "$(grep '^ruff==' requirements-dev.txt)"   # one pin, in requirements-dev.txt
       - run: ruff check .
 
   test:

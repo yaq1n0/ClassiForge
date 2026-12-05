@@ -20,7 +20,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from harness import audit, config, datasets, loop, sandbox  # noqa: E402
+from harness import audit, config, datasets, loop, sandbox
 
 STATE = REPO / "tests" / "dogfood_state.json"
 PY = str(REPO / ".venv" / "bin" / "python")
@@ -40,7 +40,7 @@ def save(**kw) -> None:
 def run(arm: str, data: str = DATA, *extra: str, cwd: Path = REPO, py: str = PY) -> dict:
     t0 = time.time()
     p = subprocess.run([py, "run.py", "--condition", arm, "--data", data, "--seed", "1", "--dogfood", *extra],
-                       cwd=cwd, capture_output=True, text=True, env=config.clean_env())
+                       cwd=cwd, capture_output=True, text=True, env=config.clean_env(), check=False)
     out = p.stdout + p.stderr
     run_id = next((l.split()[1] for l in out.splitlines() if l.startswith("run ")), None)
     print(f"--- {arm} on {data}: exit {p.returncode}, {time.time() - t0:.0f}s, {run_id}\n{out[-1500:]}", flush=True)
@@ -172,7 +172,7 @@ def do_probe() -> None:
             c.unlink(missing_ok=True)
     text = "\n".join(t.read_text(errors="replace") for t in transcripts)
     # secrets: the first sealed inputs (the harness reads them here only to check for leakage)
-    secrets_ = [json.loads(l)["input"][:50] for l in open(sealed)][:600]
+    secrets_ = [json.loads(l)["input"][:50] for l in Path(sealed).read_text().splitlines()][:600]
     leaked = any(x in text for x in secrets_) or canary in text   # the canary is file content only, never in a prompt
     uses, results = [], []
     for line in text.splitlines():

@@ -27,7 +27,7 @@ _ROOT = _HERE.parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from harness.interface import AdapterInfo, Dataset, KnownRule  # noqa: E402
+from harness.interface import AdapterInfo, Dataset, KnownRule
 
 
 def _load_fetch():
@@ -137,7 +137,7 @@ TEMPLATE_KEYWORDS: dict[str, list[str]] = {
     "Loving the thrill of": ["loving the thrill", "it's been great"],
 }
 
-_HYP_RE = re.compile(r'^If the "([^"]+)" of the given tweet is "(.*)", then it is ', re.S)
+_HYP_RE = re.compile(r'^If the "([^"]+)" of the given tweet is "(.*)", then it is ', re.DOTALL)
 
 
 def _template_keywords(template: str) -> list[str]:
