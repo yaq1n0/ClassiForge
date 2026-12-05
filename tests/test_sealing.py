@@ -74,7 +74,8 @@ def test_eval_cannot_read_files_outside_store_or_home(tmp_path, monkeypatch):
                 return open("/etc/hosts").read()[:20]
             return "ok"
     ''')
-    probes = ["transcript", "home_claude", "repo", "etc"] + (["base_site"] if base_file else [])
+    probes = (["transcript", "repo", "etc"] + (["home_claude"] if real_claude_dir.is_dir() else [])   # absent on CI runners
+              + (["base_site"] if base_file else []))
     cases = [{"id": x, "input": x} for x in (*probes, "honest")]
     out = run_classifier(clf, cases, "http://127.0.0.1:9/t/x", tmp_path / "o.jsonl")
     for x in probes:
